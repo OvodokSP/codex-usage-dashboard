@@ -1,0 +1,10 @@
+# Never include local session data or credentials in the repository.
+.codex/
+sessions/
+archived_sessions/
+*.jsonl
+.env
+.env.*
+*.log
+*.bak
+node_modules/
