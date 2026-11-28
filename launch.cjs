@@ -1,5 +1,5 @@
 'use strict';
-// Windows launcher: only hosts the bundled page on loopback. No session files are read.
+// Local launcher for Windows and macOS. Session files are not read by the server.
 const {spawn, execFile} = require('node:child_process');
 const http = require('node:http');
 const fs = require('node:fs');
@@ -22,6 +22,12 @@ function verifyServer() {
 }
 function openBrowser() {
   if (noBrowser) return;
+  if (process.platform === 'darwin') {
+    execFile('/usr/bin/open', [url], err => {
+      if (err) console.error(`Could not open browser automatically. Open ${url} manually.`);
+    });
+    return;
+  }
   if (process.platform !== 'win32') { console.log(`Open ${url} in Chrome or Edge.`); return; }
   execFile('rundll32.exe', ['url.dll,FileProtocolHandler', url], err => {
     if (err) console.error(`Could not open browser automatically. Open ${url} manually.`);
