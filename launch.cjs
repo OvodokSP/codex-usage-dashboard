@@ -15,7 +15,7 @@ function verifyServer() {
     const request = http.get(url, {headers: {Host: '127.0.0.1:38473'}, timeout: 2000}, res => {
       let chunks = [], length = 0;
       res.on('data', chunk => { length += chunk.length; if (length > 2_000_000) request.destroy(); else chunks.push(chunk); });
-      res.on('end', () => { try { resolve(res.statusCode === 200 && hash(Buffer.concat(chunks)) === hash(fs.readFileSync(page))); } catch { resolve(false); } });
+      res.on('end', () => { try { resolve(res.statusCode === 200 && res.headers['x-dashboard-server'] === 'benchlm-manual-1' && hash(Buffer.concat(chunks)) === hash(fs.readFileSync(page))); } catch { resolve(false); } });
     });
     request.on('timeout', () => request.destroy()); request.on('error', () => resolve(false));
   });
@@ -51,7 +51,7 @@ async function main() {
       console.log(`This exact dashboard is already running: ${url}`); openBrowser(); return;
     }
     console.error(errorText.trim() || 'Server exited before startup.');
-    console.error('If port 38473 is occupied, stop the other application and try again.');
+    console.error('If port 38473 is occupied, stop the old dashboard or other application and try again.');
     process.exitCode = 1;
   });
   process.on('SIGINT', () => { if (!child.killed) child.kill(); process.exit(0); });
